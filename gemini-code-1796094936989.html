@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数列と一般項 - 無限演習5択フラッシュカード</title>
+  <style>
+    :root {
+      --primary: #2b6cb0;
+      --primary-hover: #2c5282;
+      --primary-light: #ebf8ff;
+      --correct: #2f855a;
+      --correct-bg: #f0fff4;
+      --wrong: #c53030;
+      --wrong-bg: #fff5f5;
+      --bg: #edf2f7;
+      --text: #2d3748;
+    }
+
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+      width: 100%;
+      max-width: 580px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      color: var(--primary);
+      margin: 0 0 8px 0;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #cbd5e0;
+      border-radius: 3px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* フラッシュカード（3D反転） */
+    .card-container {
+      width: 100%;
+      max-width: 580px;
+      height: 510px;
+      perspective: 1000px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      padding: 22px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      border: 3px solid var(--primary);
+    }
+
+    .card-back.correct-border { border-color: var(--correct); }
+    .card-back.wrong-border { border-color: var(--wrong); }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .q-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: bold;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+    }
+
+    .question-text {
+      font-size: 1.08rem;
+      font-weight: bold;
+      line-height: 1.5;
+      margin: 12px 0;
+    }
+
+    .math-seq {
+      background: #f7fafc;
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 1.15rem;
+      letter-spacing: 1px;
+      margin-top: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* 分数表示用 */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      font-size: 0.8em;
+      line-height: 1.1;
+      margin: 0 2px;
+    }
+    .frac > span:first-child {
+      border-bottom: 1px solid currentColor;
+      padding: 0 2px;
+    }
+
+    /* 5択ボタン */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-btn {
+      background: #fff;
+      border: 2px solid #cbd5e0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 1rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      color: var(--text);
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      transform: translateX(3px);
+    }
+
+    .option-num {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: 24px;
+      height: 24px;
+      background: #edf2f7;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin-right: 12px;
+      color: #4a5568;
+      flex-shrink: 0;
+    }
+
+    /* 裏面（解説） */
+    .result-header {
+      font-size: 1.35rem;
+      font-weight: bold;
+      text-align: center;
+      padding: 8px;
+      border-radius: 8px;
+    }
+
+    .result-correct { color: var(--correct); background: var(--correct-bg); }
+    .result-wrong { color: var(--wrong); background: var(--wrong-bg); }
+
+    .explanation-box {
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 15px;
+      line-height: 1.65;
+      font-size: 0.95rem;
+      flex-grow: 1;
+      margin: 12px 0;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+    }
+
+    .step-title {
+      font-weight: bold;
+      color: var(--primary);
+      border-bottom: 1px dashed #cbd5e0;
+      margin-bottom: 6px;
+      padding-bottom: 2px;
+      display: block;
+    }
+
+    .calc-line {
+      font-family: "Courier New", Consolas, monospace;
+      background: #fff;
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin: 4px 0;
+      border-left: 3px solid #a0aec0;
+      font-size: 0.92rem;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+      margin-top: 6px;
+    }
+
+    .btn:hover { background: var(--primary-hover); }
+
+    /* 結果画面 */
+    .summary-card {
+      display: none;
+      width: 100%;
+      max-width: 580px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      padding: 32px 24px;
+      text-align: center;
+      box-sizing: border-box;
+    }
+
+    .score-display {
+      font-size: 2.6rem;
+      font-weight: bold;
+      color: var(--primary);
+      margin: 16px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>数列と一般項 ランダム演習クイズ</h1>
+    <div class="status-bar" id="statusBar">
+      <span id="progressText">第 1 問 / 全 6 問</span>
+      <span id="scoreText">正解数: 0</span>
+    </div>
+    <div class="progress-bar-bg" id="progressBarBg">
+      <div class="progress-bar-fill" id="progressBarFill"></div>
+    </div>
+  </header>
+
+  <!-- クイズカード -->
+  <div class="card-container" id="quizContainer">
+    <div class="card" id="flashcard">
+      <!-- 表面（問題） -->
+      <div class="card-face card-front">
+        <div>
+          <div class="q-header">
+            <span class="q-badge" id="qBadge">パターン 1</span>
+          </div>
+          <div class="question-text" id="questionText"></div>
+        </div>
+        <div class="options" id="optionsContainer"></div>
+      </div>
+
+      <!-- 裏面（解説） -->
+      <div class="card-face card-back" id="cardBack">
+        <div class="result-header" id="resultHeader">正解！</div>
+        <div class="explanation-box" id="explanationText"></div>
+        <button class="btn" id="nextBtn" onclick="nextQuestion()">次の問題へ ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 最終結果カード -->
+  <div class="summary-card" id="summaryCard">
+    <h2>演習完了！</h2>
+    <p>全パターンの問題が完了しました。<br>もう一度挑戦すると、<strong>新しい数字の問題</strong>が自動生成されます！</p>
+    <div class="score-display" id="finalScore"></div>
+    <button class="btn" onclick="startQuiz()">新しい数字で再挑戦する 🔄</button>
+  </div>
+
+  <script>
+    // ユーティリティ：整数乱数 [min, max]
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // ユーティリティ：配列シャッフル（Fisher-Yates）
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // ユーティリティ：マイナス記号の整形
+    function fmtNum(n) {
+      return n < 0 ? `−${Math.abs(n)}` : `${n}`;
+    }
+
+    // 重複しない5つの選択肢を作成し、シャッフルして正解インデックスを返す
+    function buildShuffledOptions(correctStr, distractors) {
+      const uniqueSet = new Set([correctStr]);
+      for (const d of distractors) {
+        if (uniqueSet.size < 5 && d !== correctStr) {
+          uniqueSet.add(d);
+        }
+      }
+      // 万が一5個に満たない場合の安全策
+      let fallback = 1;
+      while (uniqueSet.size < 5) {
+        uniqueSet.add(`${correctStr} (別解${fallback++})`);
+      }
+      const shuffled = shuffleArray(Array.from(uniqueSet));
+      return {
+        options: shuffled,
+        answerIndex: shuffled.indexOf(correctStr)
+      };
+    }
+
+    // プリントの基本1〜6に対応する動的ジェネレーター群
+    const generators = [
+      // パターン1（基本1対応）：等差数列の空欄補充
+      function genPattern1() {
+        const a1 = randInt(-5, 15);
+        let d = randInt(-6, 7);
+        if (d === 0 || d === 1) d = 3;
+        const seq = [a1, a1 + d, a1 + 2 * d, a1 + 3 * d];
+        const ans = a1 + 4 * d;
+
+        const correctStr = fmtNum(ans);
+        const distractors = [
+          fmtNum(ans + d),
+          fmtNum(ans - d),
+          fmtNum(a1 + 3 * d + 1),
+          fmtNum(a1 + 3 * d - 1),
+          fmtNum(ans + 2)
+        ];
+        const { options, answerIndex } = buildShuffledOptions(correctStr, distractors);
+
+        const dSign = d > 0 ? `+ ${d}` : `− ${Math.abs(d)}`;
+        const explanation = `
+          <span class="step-title">【考え方】隣り合う項の差（一定の足す数）を見つける</span>
+          第1項から第2項への変化を調べます。<br>
+          <div class="calc-line">${fmtNum(seq[1])} − (${fmtNum(seq[0])}) = ${fmtNum(d)}</div>
+          同じように、後ろの項は前の項に <strong>${fmtNum(d)}</strong> を足して作られています。<br><br>
+          <span class="step-title">【計算過程】</span>
+          第4項は ${fmtNum(seq[3])} なので、これに ${fmtNum(d)} を足します。<br>
+          <div class="calc-line">□ = ${fmtNum(seq[3])} ${dSign} = <strong>${correctStr}</strong></div>
+        `;
+
+        return {
+          badge: "基本 1 タイプ（一定の数を足す）",
+          question: `初項に一定の数を次々と足して得られた数列の □ に適する数は？<div class="math-seq">${seq.map(fmtNum).join(", ")}, □</div>`,
+          options,
+          answerIndex,
+          explanation
+        };
+      },
+
+      // パターン2（基本2対応）：等比数列の空欄補充
+      function genPattern2() {
+        const a1 = randInt(2, 5);
+        const r = randInt(2, 4);
+        const seq = [a1, a1 * r, a1 * r * r];
+        const ans = a1 * r * r * r;
+
+        const correctStr = fmtNum(ans);
+        const distractors = [
+          fmtNum(seq[2] + (seq[2] - seq[1])), // 等差と勘違い
+          fmtNum(seq[2] * 2),
+          fmtNum(ans * r),
+          fmtNum(seq[2] + r),
+          fmtNum(ans - r)
+        ];
+        const { options, answerIndex } = buildShuffledOptions(correctStr, distractors);
+
+        const explanation = `
+          <span class="step-title">【考え方】隣り合う項の比（一定の掛ける数）を見つける</span>
+          第2項 ÷ 第1項 を計算して、何倍ずつ増えているか調べます。<br>
+          <div class="calc-line">${seq[1]} ÷ ${seq[0]} = ${r} （倍）</div>
+          実際に ${seq[1]} × ${r} = ${seq[2]} となっているので、一定の掛ける数は <strong>${r}</strong> です。<br><br>
+          <span class="step-title">【計算過程】</span>
+          第3項の ${seq[2]} に ${r} を掛けます。<br>
+          <div class="calc-line">□ = ${seq[2]} × ${r} = <strong>${correctStr}</strong></div>
+        `;
+
+        return {
+          badge: "基本 2 タイプ（一定の数を掛ける）",
+          question: `初項に一定の数を次々と掛けて得られた数列の □ に適する数は？<div class="math-seq">${seq.join(", ")}, □</div>`,
+          options,
+          answerIndex,
+          explanation
+        };
+      },
+
+      // パターン3（基本3対応）：1次式の一般項から初項〜第5項を求める
+      function genPattern3() {
+        const a = randInt(2, 6);
+        const b = randInt(-4, 5) || 2;
+        const terms = [1, 2, 3, 4, 5].map(n => a * n + b);
+
+        const correctStr = terms.map(fmtNum).join(", ");
+        const distractors = [
+          [1, 2, 3, 4, 5].map(n => a * n - b).map(fmtNum).join(", "),
+          [0, 1, 2, 3, 4].map(n => a * n + b).map(fmtNum).join(", "),
+          [1, 2, 3, 4, 5].map(n => a + b * n).map(fmtNum).join(", "),
+          [1, 2, 3, 4, 5].map(n => a * n).map(fmtNum).join(", ")
+        ];
+        const { options, answerIndex } = buildShuffledOptions(correctStr, distractors);
+
+        const bStr = b > 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
+        const calcLines = [1, 2, 3, 4, 5].map(n => 
+          `n=${n} : a<sub>${n}</sub> = ${a}×${n} ${bStr} = ${a*n} ${bStr} = <strong>${fmtNum(terms[n-1])}</strong>`
+        ).join("<br>");
+
+        const explanation = `
+          <span class="step-title">【考え方】一般項の n に 1, 2, 3, 4, 5 を順に代入する</span>
+          第 n 項の式 <i>a<sub>n</sub></i> = ${a}<i>n</i> ${bStr} の <i>n</i> に 1 から 5 までを当てはめます。<br><br>
+          <span class="step-title">【計算過程】</span>
+          <div class="calc-line">${calcLines}</div>
+        `;
+
+        return {
+          badge: "基本 3 タイプ（一般項から項を求める）",
+          question: `一般項が <i>a<sub>n</sub></i> = ${a}<i>n</i> ${bStr} で表される数列 {<i>a<sub>n</sub></i>} の初項から第5項までの並びはどれ？`,
+          options,
+          answerIndex,
+          explanation
+        };
+      },
+
+      // パターン4（基本4対応）：2次式・指数型の一般項から特定の項を求める
+      function genPattern4() {
+        const c = randInt(1, 3);
+        const targetN = randInt(4, 5);
+        // a_n = (n + c)(n - 1)
+        const terms = [1, 2, 3, 4, 5].map(n => (n + c) * (n - 1));
+        const ans = terms[targetN - 1];
+
+        const correctStr = `${ans}`;
+        const distractors = [
+          `${(targetN + c) * targetN}`,
+          `${(targetN - c) * (targetN - 1)}`,
+          `${terms[targetN - 2]}`,
+          `${targetN * targetN + c}`,
+          `${(targetN + c) + (targetN - 1)}`
+        ];
+        const { options, answerIndex } = buildShuffledOptions(correctStr, distractors);
+
+        const explanation = `
+          <span class="step-title">【考え方】第 ${targetN} 項を求めるには n = ${targetN} を代入する</span>
+          一般項 <i>a<sub>n</sub></i> = (<i>n</i> + ${c})(<i>n</i> − 1) の <i>n</i> の部分に <strong>${targetN}</strong> を代入します。<br><br>
+          <span class="step-title">【計算過程】</span>
+          <div class="calc-line">
+            a<sub>${targetN}</sub> = (${targetN} + ${c}) × (${targetN} − 1)<br>
+            &nbsp;&nbsp;&nbsp;= ${targetN + c} × ${targetN - 1}<br>
+            &nbsp;&nbsp;&nbsp;= <strong>${ans}</strong>
+          </div>
+          （参考：初項から順に ${terms.join(", ")} となります）
+        `;
+
+        return {
+          badge: "基本 4 タイプ（式に代入して特定の項を求める）",
+          question: `一般項が <i>a<sub>n</sub></i> = (<i>n</i> + ${c})(<i>n</i> − 1) で表される数列 {<i>a<sub>n</sub></i>} の「第${targetN}項」はどれ？`,
+          options,
+          answerIndex,
+          explanation
+        };
+      },
+
+      // パターン5（基本5対応）：kの倍数の一般項を求める
+      function genPattern5() {
+        const k = randInt(3, 9);
+        const seq = [1, 2, 3, 4].map(n => k * n);
+
+        const correctStr = `<i>a<sub>n</sub></i> = ${k}<i>n</i>`;
+        const distractors = [
+          `<i>a<sub>n</sub></i> = <i>n</i> + ${k}`,
+          `<i>a<sub>n</sub></i> = ${k}<sup><i>n</i></sup>`,
+          `<i>a<sub>n</sub></i> = ${k}<i>n</i> − ${k}`,
+          `<i>a<sub>n</sub></i> = ${k}(<i>n</i> + 1)`
+        ];
+        const { options, answerIndex } = buildShuffledOptions(correctStr, distractors);
+
+        const explanation = `
+          <span class="step-title">【考え方】各項を「番号 n を使った掛け算」に分解する</span>
+          並んでいる数を ${k} の倍数として分解してみます。<br>
+          <div class="calc-line">
+            第1項：${seq[0]} = ${k} × <strong>1</strong><br>
+            第2項：${seq[1]} = ${k} × <strong>2</strong><br>
+            第3項：${seq[2]} = ${k} × <strong>3</strong><br>
+            第4項：${seq[3]} = ${k} × <strong>4</strong>
+          </div>
+          <span class="step-title">【結論】</span>
+          第 <i>n</i> 項は ${k} に <i>n</i> を掛けたものになるので、<strong><i>a<sub>n</sub></i> = ${k}<i>n</i></strong> です。
+        `;
+
+        return {
+          badge: "基本 5 タイプ（倍数の一般項）",
+          question: `${k}から順に${k}の倍数が並ぶ数列の一般項 <i>a<sub>n</sub></i> を <i>n</i> の式で表したものはどれ？<div class="math-seq">${seq.join(", ")}, ……</div>`,
+          options,
+          answerIndex,
+          explanation
+        };
+      },
+
+      // パターン6（基本6対応）：符号が交互に変わる数列の一般項
+      function genPattern6() {
+        const isSquare = Math.random() < 0.5;
+        const startMinus = Math.random() < 0.5; // true: −, +, −, + / false: +, −, +, −
+        const k = randInt(2, 6);
+
+        let baseSeq, baseFormula, descText;
+        if (isSquare) {
+          baseSeq = [1, 4, 9, 16];
+          baseFormula = `<i>n</i><sup>2</sup>`;
+          descText = `自然数の2乗（1, 4, 9, 16, …… → <i>n</i><sup>2</sup>）`;
+        } else {
+          baseSeq = [1, 2, 3, 4].map(n => k * n);
+          baseFormula = `${k}<i>n</i>`;
+          descText = `${k}の倍数（${baseSeq.join(", ")}, …… → ${k}<i>n</i>）`;
+        }
+
+        const seq = baseSeq.map((val, idx) => {
+          const n = idx + 1;
+          const sign = startMinus ? Math.pow(-1, n) : Math.pow(-1, n + 1);
+          return fmtNum(val * sign);
+        });
+
+        const signFormula = startMinus ? `(−1)<sup><i>n</i></sup>` : `(−1)<sup><i>n</i>+1</sup>`;
+        const wrongSignFormula = startMinus ? `(−1)<sup><i>n</i>+1</sup>` : `(−1)<sup><i>n</i></sup>`;
+
+        const correctStr = `<i>a<sub>n</sub></i> = ${baseFormula}${signFormula}`;
+        const distractors = [
+          `<i>a<sub>n</sub></i> = ${baseFormula}${wrongSignFormula}`,
+          `<i>a<sub>n</sub></i> = −${baseFormula}`,
+          `<i>a<sub>n</sub></i> = (−${baseFormula})`,
+          `<i>a<sub>n</sub></i> = ${signFormula}`
+        ];
+        const { options, answerIndex } = buildShuffledOptions(correctStr, distractors);
+
+        const signCheck = startMinus
+          ? `n=1 のとき (−1)<sup>1</sup> = −1（マイナス）<br>n=2 のとき (−1)<sup>2</sup> = +1（プラス）`
+          : `n=1 のとき (−1)<sup>1+1</sup> = (−1)<sup>2</sup> = +1（プラス）<br>n=2 のとき (−1)<sup>2+1</sup> = (−1)<sup>3</sup> = −1（マイナス）`;
+
+        const explanation = `
+          <span class="step-title">【考え方】「数字の規則」と「符号の規則」に分けて考える</span>
+          <strong>① 数字の部分：</strong>符号を無視すると ${descText} になっています。<br><br>
+          <strong>② 符号の部分：</strong>「${startMinus ? "−, +, −, +" : "+, −, +, −"}」と交互に変わる符号は <strong>${signFormula}</strong> で表せます。<br>
+          <div class="calc-line">${signCheck}</div>
+          <span class="step-title">【結論】</span>
+          ①と②を掛け合わせて、<strong><i>a<sub>n</sub></i> = ${baseFormula}${signFormula}</strong> となります。
+        `;
+
+        return {
+          badge: "基本 6 タイプ（符号が交互に変わる数列）",
+          question: `次の数列の一般項 <i>a<sub>n</sub></i> を <i>n</i> の式で表したものはどれ？<div class="math-seq">${seq.join(", ")}, ……</div>`,
+          options,
+          answerIndex,
+          explanation
+        };
+      }
+    ];
+
+    let activeQuiz = [];
+    let currentIndex = 0;
+    let score = 0;
+    let isAnswered = false;
+
+    const flashcard = document.getElementById("flashcard");
+    const cardBack = document.getElementById("cardBack");
+    const progressText = document.getElementById("progressText");
+    const scoreText = document.getElementById("scoreText");
+    const progressBarFill = document.getElementById("progressBarFill");
+    const qBadge = document.getElementById("qBadge");
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const resultHeader = document.getElementById("resultHeader");
+    const explanationText = document.getElementById("explanationText");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function startQuiz() {
+      // 6つの問題パターンそれぞれから新しい数値の問題を動的生成
+      activeQuiz = generators.map(gen => gen());
+      currentIndex = 0;
+      score = 0;
+
+      document.getElementById("summaryCard").style.display = "none";
+      document.getElementById("quizContainer").style.display = "block";
+      document.getElementById("statusBar").style.display = "flex";
+      document.getElementById("progressBarBg").style.display = "block";
+
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      isAnswered = false;
+      flashcard.classList.remove("is-flipped");
+
+      const current = activeQuiz[currentIndex];
+      progressText.textContent = `第 ${currentIndex + 1} 問 / 全 ${activeQuiz.length} 問`;
+      scoreText.textContent = `正解数: ${score}`;
+      progressBarFill.style.width = `${(currentIndex / activeQuiz.length) * 100}%`;
+
+      qBadge.textContent = current.badge;
+      questionText.innerHTML = current.question;
+
+      optionsContainer.innerHTML = "";
+      current.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="option-num">${idx + 1}</span><span>${opt}</span>`;
+        btn.onclick = () => selectAnswer(idx);
+        optionsContainer.appendChild(btn);
+      });
+
+      nextBtn.textContent = (currentIndex === activeQuiz.length - 1) ? "結果を見る ➔" : "次の問題へ ➔";
+    }
+
+    function selectAnswer(selectedIndex) {
+      if (isAnswered) return;
+      isAnswered = true;
+
+      const current = activeQuiz[currentIndex];
+      const isCorrect = (selectedIndex === current.answerIndex);
+
+      if (isCorrect) {
+        score++;
+        scoreText.textContent = `正解数: ${score}`;
+        resultHeader.textContent = "⭕ 正解！";
+        resultHeader.className = "result-header result-correct";
+        cardBack.className = "card-face card-back correct-border";
+      } else {
+        resultHeader.textContent = `❌ 不正解…（正解は ${current.answerIndex + 1}番）`;
+        resultHeader.className = "result-header result-wrong";
+        cardBack.className = "card-face card-back wrong-border";
+      }
+
+      explanationText.innerHTML = current.explanation;
+      flashcard.classList.add("is-flipped");
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < activeQuiz.length) {
+        flashcard.classList.remove("is-flipped");
+        setTimeout(() => {
+          loadQuestion();
+        }, 250);
+      } else {
+        showSummary();
+      }
+    }
+
+    function showSummary() {
+      progressBarFill.style.width = "100%";
+      document.getElementById("quizContainer").style.display = "none";
+      document.getElementById("statusBar").style.display = "none";
+      document.getElementById("progressBarBg").style.display = "none";
+
+      const summaryCard = document.getElementById("summaryCard");
+      summaryCard.style.display = "block";
+      document.getElementById("finalScore").textContent = `${score} / ${activeQuiz.length} 問正解`;
+    }
+
+    // ページ読み込み時に初回生成・スタート
+    startQuiz();
+  </script>
+</body>
+</html>
